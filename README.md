@@ -67,6 +67,10 @@ Remote Markdown image URLs are advanced opt-in behavior. Pass `allowed_image_hos
 
 Ruby callers that need to detect degraded images can pass an array via `image_upload_failures:`. Add `strict_images: true` in Ruby or `--strict-images` in the CLI to raise `Marlens::JiraApi::ImageUploadError` instead of falling back to `Alt text: URL` when an image cannot be fetched or uploaded.
 
+## Development checks
+
+Run `bundle install`, then `bundle exec rspec`. To lint Ruby files without modifying them, run `bundle exec rubocop --lint`, optionally followed by the paths to check.
+
 ## Feature and Issue Workflow
 
 Preferred flow for issue and feature work:

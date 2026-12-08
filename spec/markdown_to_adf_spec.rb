@@ -43,6 +43,25 @@ RSpec.describe Marlens::JiraApi::MarkdownToAdf do
     )
   end
 
+  it "keeps the surrounding text bold without marking inline code as bold" do
+    document = described_class.call("**Revision `abc123` passed**")
+
+    expect(document.dig("content", 0, "content")).to eq([
+      { "type" => "text", "text" => "Revision ", "marks" => [{ "type" => "strong" }] },
+      { "type" => "text", "text" => "abc123", "marks" => [{ "type" => "code" }] },
+      { "type" => "text", "text" => " passed", "marks" => [{ "type" => "strong" }] },
+    ])
+  end
+
+  it "keeps the link on inline code nested inside emphasis" do
+    document = described_class.call("*[`revision`](https://example.com/commit)*")
+
+    expect(document.dig("content", 0, "content", 0, "marks")).to eq([
+      { "type" => "link", "attrs" => { "href" => "https://example.com/commit" } },
+      { "type" => "code" },
+    ])
+  end
+
   it "embeds resolver-provided Jira-hosted external media nodes" do
     # Arrange
     markdown = "![Ruby logo](https://raw.githubusercontent.com/github/explore/main/topics/ruby/ruby.png)"

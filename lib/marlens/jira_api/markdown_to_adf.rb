@@ -198,7 +198,9 @@ module Marlens
         when :softbreak, :linebreak
           text_node("\n", marks)
         when :code
-          text_node(node.string_content, marks + [{ "type" => "code" }])
+          code_marks = marks.select { |mark| mark["type"] == "link" }
+          code_marks << { "type" => "code" }
+          text_node(node.string_content, code_marks)
         when :strong
           inline_content(node, marks + [{ "type" => "strong" }])
         when :emph

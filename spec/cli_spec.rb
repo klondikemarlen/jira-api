@@ -5,9 +5,9 @@ require "rbconfig"
 require "tempfile"
 
 require_relative "spec_helper"
-Marlens
+
 RSpec.describe Marlens::JiraApi::CLI do
-  def run_cli(arguments, environment: {}, client: Object.new, client_factory: ->(env:) { client })
+  def run_cli(arguments, environment: {}, client: Object.new, client_factory: ->(**) { client })
     described_class.run(
       arguments,
       env: environment,
@@ -23,7 +23,7 @@ RSpec.describe Marlens::JiraApi::CLI do
   it "exits before requiring credentials when the command is unknown" do
     # Arrange
     arguments = ["bogus"]
-    client_factory = ->(env:) { raise "client should not be built for an unknown command" }
+    client_factory = ->(**) { raise "client should not be built for an unknown command" }
 
     # Act
     exit_code = run_cli(arguments, client_factory: client_factory)
@@ -37,7 +37,7 @@ RSpec.describe Marlens::JiraApi::CLI do
   it "exits before requiring credentials when required options are missing" do
     # Arrange
     arguments = ["get", "--issue-key", "WRAPX-123"]
-    client_factory = ->(env:) { raise "client should not be built when required options are missing" }
+    client_factory = ->(**) { raise "client should not be built when required options are missing" }
 
     # Act
     exit_code = run_cli(arguments, client_factory: client_factory)

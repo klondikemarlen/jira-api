@@ -1,0 +1,14 @@
+{
+  "lint": {
+    "commands": {
+      "ruby": {
+        "tool": "rubocop",
+        "command": ["bundle", "exec", "rubocop", "--lint"],
+        "appendPaths": true
+      }
+    }
+  },
+  "requirements": [
+    { "id": "marlens-rules:scoped-readability", "path": "lib/**/*.rb" }
+  ]
+}

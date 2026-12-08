@@ -3,7 +3,7 @@
 require_relative "spec_helper"
 
 RSpec.describe Marlens::JiraApi::Client do
-  Response = Struct.new(:code, :body)
+  response_class = Struct.new(:code, :body)
 
   let(:client_class) do
     Class.new(described_class) do
@@ -26,7 +26,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "posts an ADF document to the issue comment endpoint when creating a comment" do
     # Arrange
-    client = client_class.new(response: Response.new("201", '{"id":"10001"}'))
+    client = client_class.new(response: response_class.new("201", '{"id":"10001"}'))
     document = { "type" => "doc", "version" => 1, "content" => [] }
 
     # Act
@@ -49,7 +49,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "gets the issue comment collection when listing comments" do
     # Arrange
-    client = client_class.new(response: Response.new("200", '{"comments":[]}'))
+    client = client_class.new(response: response_class.new("200", '{"comments":[]}'))
 
     # Act
     result = client.list_comments(issue_key: "WRAPX-123", max_results: 50)
@@ -69,7 +69,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "gets a specific comment endpoint when fetching one comment" do
     # Arrange
-    client = client_class.new(response: Response.new("200", '{"id":"10001"}'))
+    client = client_class.new(response: response_class.new("200", '{"id":"10001"}'))
 
     # Act
     result = client.get_comment(issue_key: "WRAPX-123", comment_id: "10001")
@@ -89,7 +89,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "gets a Jira issue" do
     # Arrange
-    client = client_class.new(response: Response.new("200", '{"key":"WRAPX-123"}'))
+    client = client_class.new(response: response_class.new("200", '{"key":"WRAPX-123"}'))
 
     # Act
     result = client.get_issue(issue_key: "WRAPX-123")
@@ -109,7 +109,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "gets a Jira issue remote-link collection" do
     # Arrange
-    client = client_class.new(response: Response.new("200", '[{"id":10001}]'))
+    client = client_class.new(response: response_class.new("200", '[{"id":10001}]'))
 
     # Act
     result = client.list_remote_links(issue_key: "WRAPX-123")
@@ -129,7 +129,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "raises response details for an unsuccessful Jira issue read" do
     # Arrange
-    client = client_class.new(response: Response.new("404", '{"errorMessages":["Issue Does Not Exist"]}'))
+    client = client_class.new(response: response_class.new("404", '{"errorMessages":["Issue Does Not Exist"]}'))
 
     # Act / Assert
     expect { client.get_issue(issue_key: "WRAPX-123") }.to raise_error(
@@ -140,7 +140,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "raises JSON::ParserError for a malformed successful remote-link response" do
     # Arrange
-    client = client_class.new(response: Response.new("200", "{"))
+    client = client_class.new(response: response_class.new("200", "{"))
 
     # Act / Assert
     expect { client.list_remote_links(issue_key: "WRAPX-123") }.to raise_error(JSON::ParserError)
@@ -148,7 +148,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "puts an ADF document to the specific comment endpoint when updating a comment" do
     # Arrange
-    client = client_class.new(response: Response.new("200", '{"id":"10001"}'))
+    client = client_class.new(response: response_class.new("200", '{"id":"10001"}'))
     document = { "type" => "doc", "version" => 1, "content" => [] }
 
     # Act
@@ -180,7 +180,7 @@ RSpec.describe Marlens::JiraApi::Client do
         }
       ]
     JSON
-    client = client_class.new(response: Response.new("200", response_body))
+    client = client_class.new(response: response_class.new("200", response_body))
 
     # Act
     result = client.upload_attachment(
@@ -212,7 +212,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "records markdown image upload failures when creating a comment" do
     # Arrange
-    client = client_class.new(response: Response.new("201", '{"id":"10001"}'))
+    client = client_class.new(response: response_class.new("201", '{"id":"10001"}'))
     failures = []
     url = "https://github.com/user-attachments/assets/missing"
     allow(Net::HTTP).to receive(:get_response).and_return(Net::HTTPNotFound.new("1.1", "404", "Not Found"))
@@ -251,7 +251,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "raises markdown image upload failures when updating in strict mode" do
     # Arrange
-    client = client_class.new(response: Response.new("200", '{"id":"10001"}'))
+    client = client_class.new(response: response_class.new("200", '{"id":"10001"}'))
     failures = []
     url = "https://github.com/user-attachments/assets/missing"
     allow(Net::HTTP).to receive(:get_response).and_return(Net::HTTPNotFound.new("1.1", "404", "Not Found"))
@@ -282,7 +282,7 @@ RSpec.describe Marlens::JiraApi::Client do
 
   it "deletes the specific comment endpoint when deleting a comment" do
     # Arrange
-    client = client_class.new(response: Response.new("204", ""))
+    client = client_class.new(response: response_class.new("204", ""))
 
     # Act
     result = client.delete_comment(issue_key: "WRAPX-123", comment_id: "10001")

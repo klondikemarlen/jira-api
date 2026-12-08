@@ -3,14 +3,14 @@
 require_relative "spec_helper"
 
 RSpec.describe Marlens::JiraApi::RemoteImageAttachmentUploader do
-  FakeClient = Struct.new(:uploaded) do
+  client_class = Struct.new(:uploaded) do
     def upload_attachment(issue_key:, io:, filename:, content_type:)
       self.uploaded = { issue_key: issue_key, filename: filename, content_type: content_type, bytes: io.read.bytesize }
       { "id" => "attachment-id", "filename" => filename, "content" => "/rest/api/3/attachment/content/attachment-id" }
     end
   end
 
-  FakeResponse = Struct.new(:content_type, :body) do
+  response_class = Struct.new(:content_type, :body) do
     def [](key)
       content_type if key == "content-type"
     end
@@ -18,7 +18,7 @@ RSpec.describe Marlens::JiraApi::RemoteImageAttachmentUploader do
 
   it "returns a fallback paragraph when the image host is disallowed" do
     # Arrange
-    client = FakeClient.new
+    client = client_class.new
     uploader = described_class.new(
       client: client,
       issue_key: "WRAPX-123",
@@ -50,7 +50,7 @@ RSpec.describe Marlens::JiraApi::RemoteImageAttachmentUploader do
 
   it "records failure metadata when a GitHub user attachment cannot be fetched" do
     # Arrange
-    client = FakeClient.new
+    client = client_class.new
     failures = []
     url = "https://github.com/user-attachments/assets/missing"
     uploader = described_class.new(
@@ -88,7 +88,7 @@ RSpec.describe Marlens::JiraApi::RemoteImageAttachmentUploader do
 
   it "raises image fetch failures in strict mode" do
     # Arrange
-    client = FakeClient.new
+    client = client_class.new
     failures = []
     url = "https://github.com/user-attachments/assets/missing"
     uploader = described_class.new(
@@ -119,13 +119,13 @@ RSpec.describe Marlens::JiraApi::RemoteImageAttachmentUploader do
 
   it "returns Jira-hosted external media after uploading an allowed image" do
     # Arrange
-    client = FakeClient.new
+    client = client_class.new
     uploader = described_class.new(
       client: client,
       issue_key: "WRAPX-123",
       allowed_hosts: ["raw.githubusercontent.com"]
     )
-    allow(uploader).to receive(:fetch_image).and_return(FakeResponse.new("image/png", "pngbytes"))
+    allow(uploader).to receive(:fetch_image).and_return(response_class.new("image/png", "pngbytes"))
     allow(uploader).to receive(:image_dimensions).and_return("width" => 288, "height" => 288)
 
     # Act
@@ -161,7 +161,7 @@ RSpec.describe Marlens::JiraApi::RemoteImageAttachmentUploader do
   it "uses fallback image dimensions when attributes are not numeric" do
     # Arrange
     uploader = described_class.new(
-      client: FakeClient.new,
+      client: client_class.new,
       issue_key: "WRAPX-123",
       allowed_hosts: []
     )
